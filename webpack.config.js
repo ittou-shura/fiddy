@@ -1,8 +1,8 @@
-// webpack.config.js
-const createExpoWebpackConfigAsync = require("@expo/webpack-config");
+// webpack.config.mjs
+import createExpoWebpackConfigAsync from "@expo/webpack-config";
 
-module.exports = async function (env, argv) {
+export default async function (env, argv) {
   const config = await createExpoWebpackConfigAsync(env, argv);
-  // Customize config here if needed
+  // You can customize your config here
   return config;
-};
+}
