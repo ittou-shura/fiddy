@@ -1,8 +1,8 @@
 import { Tabs } from 'expo-router';
 import Feather from 'react-native-vector-icons/Feather';
-import { View } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import { BankProvider } from '../../context/BankContext';
-import Toast from 'react-native-toast-message'; // ✅ Import Toast
+import Toast from 'react-native-toast-message';
 
 function TabBarIcon({ name, color, focused }) {
   return (
@@ -69,11 +69,7 @@ export default function Layout() {
             name="payment-portal"
             options={{
               tabBarIcon: ({ color, focused }) => (
-                <TabBarIcon
-                  name="credit-card"
-                  color={color}
-                  focused={focused}
-                />
+                <TabBarIcon name="credit-card" color={color} focused={focused} />
               ),
             }}
           />
@@ -86,8 +82,7 @@ export default function Layout() {
             }}
           />
         </Tabs>
-
-        <Toast /> {/* ✅ Add Toast component */}
+        <Toast />
       </>
     </BankProvider>
   );

@@ -9,7 +9,9 @@ import {
   Alert,
 } from "react-native";
 import { Ionicons, Feather, MaterialIcons } from "@expo/vector-icons";
-import { BASE_URL} from '@env';
+import Toast from 'react-native-toast-message';
+// import { BASE_URL} from '@env';
+const BASE_URL = process.env.EXPO_PUBLIC_BASE_URL;
 
 // Helper for color based on risk level
 function getColorByRisk(risk) {
@@ -40,7 +42,7 @@ export default function TransactionHistoryScreen() {
         const data = await resp.json();
         setTransactions(data);
       } catch (err) {
-        Alert.alert("Error", "Failed to fetch transactions");
+        Toast.show({type: "error", text1: "❌ Server Error"});
         console.error("Fetch error:", err);
       } finally {
         setLoading(false);

@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather, Ionicons } from "@expo/vector-icons";
-import { BASE_URL, YOUR_OPENAI_API_KEY } from "@env";
+// import { BASE_URL, YOUR_OPENAI_API_KEY } from "@env";
 import { Asset } from "expo-asset";
 import * as FileSystem from "expo-file-system";
 import Papa from "papaparse";
@@ -22,8 +22,8 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import * as DocumentPicker from "expo-document-picker";
 import Toast from 'react-native-toast-message';
 
+const BASE_URL = process.env.EXPO_PUBLIC_BASE_URL;
 const CSV_URL = `${BASE_URL}/sms`;
-
 const SUGGESTED_AMOUNTS = [50, 100, 200, 500, 1000, 1500];
 const { width } = Dimensions.get("window");
 
@@ -49,47 +49,6 @@ const INITIAL_RECIPIENTS = [
 ];
 
 const USER_NAME = "Mitchell W.";
-// const LOCAL_CSV_PATH = FileSystem.documentDirectory + "sms.csv";
-
-// const loadCSVAndCheckScamMessages = async () => {
-//   try {
-//     const result = await DocumentPicker.getDocumentAsync({
-//       type: 'text/csv',
-//     });
-
-//     if (result.canceled) {
-//       console.log("User cancelled document picking.");
-//       return;
-//     }
-
-//     const fileUri = result.assets[0].uri;
-//     const fileContent = await FileSystem.readAsStringAsync(fileUri);
-
-//     const parsedData = Papa.parse(fileContent, {
-//       header: true,
-//     });
-
-//     const messages = parsedData.data.map((row) => row.body);
-
-//     const ai = new GoogleGenerativeAI({
-//       apiKey: "AIzaSyADjG53EH7_f4_eSfaCkqWWPE5yj0kpi2Y",
-//     });
-
-//     const model = ai.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-//     const prompt = `These are SMS messages:\n${messages
-//       .map((msg, idx) => `${idx + 1}. ${msg}`)
-//       .join("\n")}\n\nDo any of these seem like scam messages? Reply only with 1 (yes) or 0 (no).`;
-
-//     const resultAI = await model.generateContent(prompt);
-//     const response = await resultAI.response;
-//     const text = await response.text();
-
-//     console.log("Gemini AI Response:", text);
-//   } catch (error) {
-//     console.error("Error loading and checking CSV:", error);
-//   }
-// };
 
 
 
@@ -99,115 +58,50 @@ const PaymentPortalScreen = () => {
       const response = await fetch(CSV_URL);
       const jsonData = await response.json();
   
-      const messages = jsonData.map((row) => row.body).filter(Boolean);
+      const messages = jsonData.map(row => row.body).filter(Boolean);
   
-      const prompt = `These are SMS messages:\n${messages
-        .map((msg, idx) => `${idx + 1}. ${msg}`)
-        .join("\n")}\n\nDo any of these seem like scam messages? Reply only with 1 (yes) or 0 (no).`;
-  
-      const openaiResponse = await fetch("https://api.openai.com/v1/chat/completions", {
+      const scamResponse = await fetch(`${BASE_URL}/api/check-sms`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${YOUR_OPENAI_API_KEY}`, // Replace with a valid key or use from env
         },
-        body: JSON.stringify({
-          model: "gpt-3.5-turbo", // or "gpt-4" if you have access
-          messages: [{ role: "user", content: prompt }],
-          temperature: 0,
-        }),
+        body: JSON.stringify({ messages }),
       });
+      // if (!scamResponse.ok) {
+      //   const errorText = await scamResponse.json(); // or .json() if you know it's JSON
+      //   throw new Error(`Server Error: ${scamResponse.status} - ${errorText}`);
+      // }
+      const result = await scamResponse.json(); // Parse the response as JSON
+      console.log(result);
+      const label = result.label;
   
-      const data = await openaiResponse.json();
+      console.log("Scam Check Result Label:", label);
   
-      const text = data.choices?.[0]?.message?.content?.trim() || "";
-  
-      console.log("OpenAI Response:", text);
-  
-      if (1) {
-        Toast.show({ type: "error", text1: "⚠️ Alert! Suspicious messages detected", text2: "Might be potential fraud, proceed with caution" });
+      // Step 4: Show toast based on label
+      if (label === 0) {
+        Toast.show({
+          type: "error",
+          text1: "⚠️ Alert! Suspicious messages detected",
+          text2: "Might be potential fraud, proceed with caution",
+        });
       } else {
-        Toast.show({ type: "success", text1: "✅ No Scam Messages." });
+        Toast.show({
+          type: "success",
+          text1: "✅ No Scam Messages.",
+        });
       }
-  
     } catch (error) {
-      console.error("Error fetching JSON or calling OpenAI:", error);
-      Toast.show({ type: "error", text1: "Error fetching message data" });
+      console.error("Error checking scam messages:", error);
+      Toast.show({
+        type: "error",
+        text1: "Error checking scam messages",
+      });
     }
   };
+  
   useEffect(() => {
     fetchJSONAndCheckScam();
   }, []);
-
-  // const loadCSVAndCheckScamMessages = async () => {
-  //   try {
-  //     const result = await DocumentPicker.getDocumentAsync({
-  //       type: 'text/csv',
-  //     });
-
-  //     if (result.canceled) {
-  //       console.log('User cancelled document picking.');
-  //       return;
-  //     }
-
-  //     const fileUri = result.assets[0].uri;
-  //     const fileContent = await FileSystem.readAsStringAsync(fileUri);
-
-  //     const parsedData = Papa.parse(fileContent, {
-  //       header: true,
-  //     });
-
-  //     const messages = parsedData.data
-  //       .map((row) => row.body)
-  //       .filter((msg) => msg && msg.trim() !== '');
-
-  //     if (messages.length === 0) {
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'CSV Error',
-  //         text2: 'No messages found in "body" column.',
-  //       });
-  //       return;
-  //     }
-
-  //     const ai = new GoogleGenerativeAI({
-  //       apiKey: 'AIzaSyADjG53EH7_f4_eSfaCkqWWPE5yj0kpi2Y',
-  //     });
-
-  //     const model = ai.getGenerativeModel({ model: 'gemini-1.5-flash' });
-
-  //     const prompt = `These are SMS messages:\n${messages
-  //       .map((msg, idx) => `${idx + 1}. ${msg}`)
-  //       .join('\n')}\n\nDo any of these seem like scam messages? Reply only with 1 (yes) or 0 (no).`;
-
-  //     const resultAI = await model.generateContent(prompt);
-  //     const response = await resultAI.response;
-  //     const text = await response.text();
-
-  //     console.log('Gemini AI Response:', text);
-
-  //     if (text.includes('1')) {
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: '⚠️ Scam Detected',
-  //         text2: 'Gemini thinks at least one message is a scam.',
-  //       });
-  //     } else {
-  //       Toast.show({
-  //         type: 'success',
-  //         text1: '✅ All Clear',
-  //         text2: 'No scam messages detected.',
-  //       });
-  //     }
-  //   } catch (error) {
-  //     console.error('Error loading and checking CSV:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Server Error',
-  //       text2: error.message,
-  //     });
-  //   }
-  // };
 
   const [amount, setAmount] = useState("1560");
   const [recipients, setRecipients] = useState(INITIAL_RECIPIENTS);

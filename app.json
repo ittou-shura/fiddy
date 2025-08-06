@@ -40,6 +40,7 @@
       "typedRoutes": true
     },
     "extra": {
+      "EXPO_PUBLIC_BASE_URL" : "https://fraud-detect-xce5.onrender.com",
       "router": {},
       "eas": {
         "projectId": "dc1a05fe-89dc-4b90-900f-c51a2ad19b32"

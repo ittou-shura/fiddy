@@ -1,5 +1,5 @@
 // screens/AnalyticsScreen.js
-import { BASE_URL} from '@env';
+// import {BASE_URL} from '@env';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { BarChart, LineChart } from 'react-native-chart-kit';
 import { PieChart } from 'react-native-svg-charts';
 import { useBank } from '../context/BankContext';
+const BASE_URL = process.env.EXPO_PUBLIC_BASE_URL;
 
 const screenWidth = Dimensions.get('window').width;
 
