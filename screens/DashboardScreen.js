@@ -86,8 +86,8 @@ export default function DashboardScreen() {
       {/* Balance */}
       <View style={styles.balanceCard}>
         <Text style={styles.balanceLabel}>TOTAL BALANCE</Text>
-        <Text style={styles.balance}>$13,370.96</Text>
-        <Text style={styles.cashback}>💰 $39.44 Cashback saved</Text>
+        <Text style={styles.balance}>₹33,371.96</Text>
+        <Text style={styles.cashback}>💰 ₹39.44 Cashback saved</Text>
         <LinearGradient
           colors={["#ff7f5c", "#ff416d"]}
           style={styles.cardMock}
@@ -107,7 +107,7 @@ export default function DashboardScreen() {
           />
           <Text style={styles.infoTitle}>ALL OPERATIONS</Text>
           <Text style={styles.infoSub}>Expenses in Dec, 2023</Text>
-          <Text style={styles.infoAmount}>$2,186.53</Text>
+          <Text style={styles.infoAmount}>₹2,186.53</Text>
           <View style={styles.progressRow}>
             <View
               style={[styles.progressBar, { backgroundColor: "#ffd76e", width: "50%" }]}
@@ -128,7 +128,7 @@ export default function DashboardScreen() {
             style={{ marginBottom: 10 }}
           />
           <Text style={styles.infoTitle}>CONSUMER LOAN</Text>
-          <Text style={[styles.infoAmount, { color: "#f66" }]}>- $6,496.00</Text>
+          <Text style={[styles.infoAmount, { color: "#f66" }]}>- ₹6,496.00</Text>
           <Text style={styles.nextPayment}>Next payment in 6 days</Text>
         </View>
       </View>
@@ -195,7 +195,7 @@ export default function DashboardScreen() {
                 <View style={styles.amount}>
                   <Text style={[styles.amountText, {color: getAmountColor(txn.risk_level)}]}>
                     {txn.amount && txn.amount.toLocaleString
-                      ? `$${txn.amount.toLocaleString()}`
+                      ? `₹${txn.amount.toLocaleString()}`
                       : txn.amount}
                   </Text>
                 </View>

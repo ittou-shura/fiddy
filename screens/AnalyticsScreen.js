@@ -32,7 +32,7 @@ const chartConfig = {
   fillShadowGradient: '#e05d8d',
   fillShadowGradientOpacity: 1,
   decimalPlaces: 0,
-  color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+  color: (opacity = 1) => `rgba(255, 255, 255, ₹{opacity})`,
   labelColor: () => '#aaa',
   propsForBackgroundLines: {
     stroke: '#333',
@@ -60,22 +60,16 @@ export default function AnalyticsScreen({ navigation }) {
       try {
         const res = await fetch(`${BASE_URL}/transactions`);
         const data = await res.json();
-
-        const oneMonthAgo = new Date();
-        oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
-
+  
         const counts = { low: 0, mid: 0, high: 0 };
-
+  
         data.forEach((txn) => {
-          const date = new Date(txn.time || txn.created_at);
-          if (date >= oneMonthAgo) {
-            const risk = (txn.risk_level || '').toLowerCase();
-            if (risk === 'low') counts.low += 1;
-            else if (risk === 'medium' || risk === 'mid') counts.mid += 1;
-            else if (risk === 'high') counts.high += 1;
-          }
+          const risk = (txn.risk_level || '').toLowerCase();
+          if (risk === 'low') counts.low += 1;
+          else if (risk === 'medium' || risk === 'mid') counts.mid += 1;
+          else if (risk === 'high') counts.high += 1;
         });
-
+  
         setRiskCounts(counts);
       } catch (err) {
         console.error('Failed to fetch risk levels:', err);
@@ -83,7 +77,7 @@ export default function AnalyticsScreen({ navigation }) {
         setLoading(false);
       }
     };
-
+  
     fetchRiskLevels();
   }, []);
 

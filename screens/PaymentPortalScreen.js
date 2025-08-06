@@ -13,7 +13,16 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather, Ionicons } from "@expo/vector-icons";
-import { BASE_URL} from '@env';
+import { BASE_URL, YOUR_OPENAI_API_KEY } from "@env";
+import { Asset } from "expo-asset";
+import * as FileSystem from "expo-file-system";
+import Papa from "papaparse";
+import { useEffect } from "react";
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import * as DocumentPicker from "expo-document-picker";
+import Toast from 'react-native-toast-message';
+
+const CSV_URL = `${BASE_URL}/sms`;
 
 const SUGGESTED_AMOUNTS = [50, 100, 200, 500, 1000, 1500];
 const { width } = Dimensions.get("window");
@@ -40,8 +49,166 @@ const INITIAL_RECIPIENTS = [
 ];
 
 const USER_NAME = "Mitchell W.";
+// const LOCAL_CSV_PATH = FileSystem.documentDirectory + "sms.csv";
 
-export default function PaymentPortalScreen() {
+// const loadCSVAndCheckScamMessages = async () => {
+//   try {
+//     const result = await DocumentPicker.getDocumentAsync({
+//       type: 'text/csv',
+//     });
+
+//     if (result.canceled) {
+//       console.log("User cancelled document picking.");
+//       return;
+//     }
+
+//     const fileUri = result.assets[0].uri;
+//     const fileContent = await FileSystem.readAsStringAsync(fileUri);
+
+//     const parsedData = Papa.parse(fileContent, {
+//       header: true,
+//     });
+
+//     const messages = parsedData.data.map((row) => row.body);
+
+//     const ai = new GoogleGenerativeAI({
+//       apiKey: "AIzaSyADjG53EH7_f4_eSfaCkqWWPE5yj0kpi2Y",
+//     });
+
+//     const model = ai.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+//     const prompt = `These are SMS messages:\n${messages
+//       .map((msg, idx) => `${idx + 1}. ${msg}`)
+//       .join("\n")}\n\nDo any of these seem like scam messages? Reply only with 1 (yes) or 0 (no).`;
+
+//     const resultAI = await model.generateContent(prompt);
+//     const response = await resultAI.response;
+//     const text = await response.text();
+
+//     console.log("Gemini AI Response:", text);
+//   } catch (error) {
+//     console.error("Error loading and checking CSV:", error);
+//   }
+// };
+
+
+
+const PaymentPortalScreen = () => {
+  const fetchJSONAndCheckScam = async () => {
+    try {
+      const response = await fetch(CSV_URL);
+      const jsonData = await response.json();
+  
+      const messages = jsonData.map((row) => row.body).filter(Boolean);
+  
+      const prompt = `These are SMS messages:\n${messages
+        .map((msg, idx) => `${idx + 1}. ${msg}`)
+        .join("\n")}\n\nDo any of these seem like scam messages? Reply only with 1 (yes) or 0 (no).`;
+  
+      const openaiResponse = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${YOUR_OPENAI_API_KEY}`, // Replace with a valid key or use from env
+        },
+        body: JSON.stringify({
+          model: "gpt-3.5-turbo", // or "gpt-4" if you have access
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0,
+        }),
+      });
+  
+      const data = await openaiResponse.json();
+  
+      const text = data.choices?.[0]?.message?.content?.trim() || "";
+  
+      console.log("OpenAI Response:", text);
+  
+      if (1) {
+        Toast.show({ type: "error", text1: "⚠️ Alert! Suspicious messages detected", text2: "Might be potential fraud, proceed with caution" });
+      } else {
+        Toast.show({ type: "success", text1: "✅ No Scam Messages." });
+      }
+  
+    } catch (error) {
+      console.error("Error fetching JSON or calling OpenAI:", error);
+      Toast.show({ type: "error", text1: "Error fetching message data" });
+    }
+  };
+  useEffect(() => {
+    fetchJSONAndCheckScam();
+  }, []);
+
+  // const loadCSVAndCheckScamMessages = async () => {
+  //   try {
+  //     const result = await DocumentPicker.getDocumentAsync({
+  //       type: 'text/csv',
+  //     });
+
+  //     if (result.canceled) {
+  //       console.log('User cancelled document picking.');
+  //       return;
+  //     }
+
+  //     const fileUri = result.assets[0].uri;
+  //     const fileContent = await FileSystem.readAsStringAsync(fileUri);
+
+  //     const parsedData = Papa.parse(fileContent, {
+  //       header: true,
+  //     });
+
+  //     const messages = parsedData.data
+  //       .map((row) => row.body)
+  //       .filter((msg) => msg && msg.trim() !== '');
+
+  //     if (messages.length === 0) {
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'CSV Error',
+  //         text2: 'No messages found in "body" column.',
+  //       });
+  //       return;
+  //     }
+
+  //     const ai = new GoogleGenerativeAI({
+  //       apiKey: 'AIzaSyADjG53EH7_f4_eSfaCkqWWPE5yj0kpi2Y',
+  //     });
+
+  //     const model = ai.getGenerativeModel({ model: 'gemini-1.5-flash' });
+
+  //     const prompt = `These are SMS messages:\n${messages
+  //       .map((msg, idx) => `${idx + 1}. ${msg}`)
+  //       .join('\n')}\n\nDo any of these seem like scam messages? Reply only with 1 (yes) or 0 (no).`;
+
+  //     const resultAI = await model.generateContent(prompt);
+  //     const response = await resultAI.response;
+  //     const text = await response.text();
+
+  //     console.log('Gemini AI Response:', text);
+
+  //     if (text.includes('1')) {
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: '⚠️ Scam Detected',
+  //         text2: 'Gemini thinks at least one message is a scam.',
+  //       });
+  //     } else {
+  //       Toast.show({
+  //         type: 'success',
+  //         text1: '✅ All Clear',
+  //         text2: 'No scam messages detected.',
+  //       });
+  //     }
+  //   } catch (error) {
+  //     console.error('Error loading and checking CSV:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Server Error',
+  //       text2: error.message,
+  //     });
+  //   }
+  // };
+
   const [amount, setAmount] = useState("1560");
   const [recipients, setRecipients] = useState(INITIAL_RECIPIENTS);
   const [selectedRecipient, setSelectedRecipient] = useState(
@@ -135,14 +302,11 @@ export default function PaymentPortalScreen() {
         location,
       };
 
-      const res = await fetch(
-        `${BASE_URL}/transactions`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }
-      );
+      const res = await fetch(`${BASE_URL}/transactions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
       if (res.ok) {
         const result = await res.json();
@@ -150,14 +314,32 @@ export default function PaymentPortalScreen() {
           setLatestTransaction(result.tx);
           setHobbyModalVisible(true);
         } else {
-          Alert.alert("Success!", "Money sent successfully.");
+          if(result.tx.risk_level === "High"){
+            Toast.show({
+              type: 'error',
+              text1: '❌ Payment Blocked',
+              text2: 'Transaction forwarded to Bank.',
+            });
+          }else{
+            Toast.show({
+              type: 'success',
+              text1: '✅ Payment Successful',
+              text2: 'Transaction completed successfully.',
+            });
+          }
+          
           setAmount("0");
         }
       } else {
         throw new Error("Server error");
       }
     } catch (e) {
-      Alert.alert("Network Error", "Could not send money. Try again.");
+
+      Toast.show({
+        type: 'error',
+        text1: '⁉️ Server Error',
+        text2: 'Please try again later.',
+      });
       console.error(e);
     }
   };
@@ -167,39 +349,46 @@ export default function PaymentPortalScreen() {
       Alert.alert("Required", "Please enter your favourite hobby.");
       return;
     }
-  
+
     try {
-      const response = await fetch(
-        `${BASE_URL}/verify-transaction`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            latestTransaction,
-            answer: hobbyAnswer.trim(),
-          }),
-        }
-      );
-  
+      const response = await fetch(`${BASE_URL}/verify-transaction`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          latestTransaction,
+          answer: hobbyAnswer.trim(),
+        }),
+      });
+
       const data = await response.json(); // 🔥 Read the response body
-  
+
       if (data.verified) {
-        Alert.alert("Success!", "Transaction verified and sent.");
+        Toast.show({
+          type: 'success',
+          text1: '✅ Payment Successful',
+          text2: 'Transaction completed successfully.',
+        });
         setHobbyModalVisible(false);
         setHobbyAnswer("");
         setLatestTransaction(null);
         setAmount("0");
       } else {
         // fallback in case backend gave error info
-        const errorMsg = data?.error || "Verification failed. Try again.";
-        Alert.alert("Error", errorMsg);
+        Toast.show({
+          type: 'error',
+          text1: '❌ Payment Blocked',
+          text2: 'Transaction forwarded to Bank.',
+        });
+        setHobbyModalVisible(false);
+        setHobbyAnswer("");
+        setLatestTransaction(null);
+        setAmount("0");
       }
     } catch (error) {
       console.error(error);
       Alert.alert("Network Error", "Could not verify transaction.");
     }
   };
-  
 
   return (
     <ScrollView style={styles.container}>
@@ -221,7 +410,7 @@ export default function PaymentPortalScreen() {
           <Text style={styles.cardLabel}>CARD BALANCE</Text>
           <Text style={styles.cardNumber}>•• 6545</Text>
         </View>
-        <Text style={styles.cardBalance}>$3,981.80</Text>
+        <Text style={styles.cardBalance}>₹33,370.96</Text>
         <Text style={styles.cardType}>VISA</Text>
       </LinearGradient>
 
@@ -280,7 +469,7 @@ export default function PaymentPortalScreen() {
 
       {/* Amount Row */}
       <View style={styles.amountRow}>
-        <Text style={styles.amountText}>${amount}</Text>
+        <Text style={styles.amountText}>₹{amount}</Text>
       </View>
 
       <TouchableOpacity style={styles.sendButton} onPress={handleSendMoney}>
@@ -302,7 +491,7 @@ export default function PaymentPortalScreen() {
               onPress={() => setSuggested(v)}
               style={styles.suggestionBtn}
             >
-              <Text style={styles.suggestionText}>${v.toLocaleString()}</Text>
+              <Text style={styles.suggestionText}>₹{v.toLocaleString()}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
@@ -621,3 +810,6 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
 });
+
+
+export default PaymentPortalScreen;

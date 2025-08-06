@@ -73,7 +73,7 @@ export default function TransactionHistoryScreen() {
       {/* Card Balance */}
       <View style={styles.cardHeader}>
         <Text style={styles.cardLabel}>CARD BALANCE</Text>
-        <Text style={styles.cardBalance}>$5,654.23</Text>
+        <Text style={styles.cardBalance}>₹33,370.96</Text>
         <Text style={styles.cardNumber}>•• 9567</Text>
       </View>
 
@@ -151,7 +151,7 @@ export default function TransactionHistoryScreen() {
                 ]}
               >
                 {typeof txn.amount === "number"
-                  ? `$${txn.amount.toLocaleString()}`
+                  ? `₹${txn.amount.toLocaleString()}`
                   : txn.amount}
               </Text>
             </View>
