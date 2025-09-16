@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+
+import React, { useState, useContext } from "react";
 import {
   View,
   Text,
@@ -13,7 +14,6 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather, Ionicons } from "@expo/vector-icons";
-// import { BASE_URL, YOUR_OPENAI_API_KEY } from "@env";
 import { Asset } from "expo-asset";
 import * as FileSystem from "expo-file-system";
 import Papa from "papaparse";
@@ -21,6 +21,7 @@ import { useEffect } from "react";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import * as DocumentPicker from "expo-document-picker";
 import Toast from 'react-native-toast-message';
+import { ThemeContext } from "../context/ThemeContext";
 
 const BASE_URL = process.env.EXPO_PUBLIC_BASE_URL;
 const CSV_URL = `${BASE_URL}/sms`;
@@ -50,16 +51,16 @@ const INITIAL_RECIPIENTS = [
 
 const USER_NAME = "Mitchell W.";
 
-
-
 const PaymentPortalScreen = () => {
+  const { colors } = useContext(ThemeContext);
+
   const fetchJSONAndCheckScam = async () => {
     try {
       const response = await fetch(CSV_URL);
       const jsonData = await response.json();
-  
+
       const messages = jsonData.map(row => row.body).filter(Boolean);
-  
+
       const scamResponse = await fetch(`${BASE_URL}/api/check-sms`, {
         method: "POST",
         headers: {
@@ -67,17 +68,10 @@ const PaymentPortalScreen = () => {
         },
         body: JSON.stringify({ messages }),
       });
-      // if (!scamResponse.ok) {
-      //   const errorText = await scamResponse.json(); // or .json() if you know it's JSON
-      //   throw new Error(`Server Error: ${scamResponse.status} - ${errorText}`);
-      // }
-      const result = await scamResponse.json(); // Parse the response as JSON
-      console.log(result);
+
+      const result = await scamResponse.json();
       const label = result.label;
-  
-      console.log("Scam Check Result Label:", label);
-  
-      // Step 4: Show toast based on label
+
       if (label === 0) {
         Toast.show({
           type: "error",
@@ -98,7 +92,7 @@ const PaymentPortalScreen = () => {
       });
     }
   };
-  
+
   useEffect(() => {
     fetchJSONAndCheckScam();
   }, []);
@@ -254,7 +248,7 @@ const PaymentPortalScreen = () => {
         }),
       });
 
-      const data = await response.json(); // 🔥 Read the response body
+      const data = await response.json();
 
       if (data.verified) {
         Toast.show({
@@ -267,7 +261,6 @@ const PaymentPortalScreen = () => {
         setLatestTransaction(null);
         setAmount("0");
       } else {
-        // fallback in case backend gave error info
         Toast.show({
           type: 'error',
           text1: '❌ Payment Blocked',
@@ -284,12 +277,204 @@ const PaymentPortalScreen = () => {
     }
   };
 
+  const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background, paddingTop: 10 },
+    header: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginHorizontal: 20,
+      marginBottom: 20,
+    },
+    headerTitle: { color: colors.text, fontSize: 18, fontWeight: "600" },
+    cardContainer: {
+      marginHorizontal: 16,
+      borderRadius: 20,
+      paddingVertical: 16,
+      paddingHorizontal: 20,
+      marginBottom: 16,
+    },
+    cardHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginBottom: 10,
+    },
+    cardLabel: { color: "#fff8", fontSize: 13 },
+    cardNumber: { color: "#fff7", fontSize: 13 },
+    cardBalance: {
+      color: "#fff",
+      fontSize: 28,
+      fontWeight: "bold",
+      marginBottom: 4,
+    },
+    cardType: {
+      color: "#eef",
+      fontSize: 13,
+      fontWeight: "700",
+      alignSelf: "flex-end",
+    },
+    recipientRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.card,
+      marginHorizontal: 16,
+      borderRadius: 16,
+      padding: 14,
+      marginBottom: 0,
+    },
+    recipientAvatar: { width: 40, height: 40, borderRadius: 20, marginRight: 12 },
+    recipientName: { color: colors.text, fontWeight: "600", fontSize: 16 },
+    recipientCard: { color: colors.subtext, fontSize: 13, marginTop: 2 },
+    dropdown: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      marginHorizontal: 16,
+      padding: 10,
+      marginTop: 6,
+      marginBottom: 14,
+    },
+    dropdownItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginVertical: 8,
+    },
+    dropdownAvatar: { width: 38, height: 38, borderRadius: 20, marginRight: 12 },
+    amountRow: {
+      alignItems: "center",
+      justifyContent: "center",
+      marginVertical: 20,
+    },
+    amountText: {
+      color: colors.text,
+      fontWeight: "800",
+      fontSize: 40,
+      letterSpacing: 1,
+      textAlign: "center",
+    },
+    sendButton: {
+      backgroundColor: "#e05d8d",
+      borderRadius: 12,
+      paddingVertical: 12,
+      paddingHorizontal: 30,
+      alignSelf: "center",
+      marginBottom: 12,
+    },
+    noCommission: {
+      color: "#7e8390",
+      fontSize: 14,
+      alignSelf: "flex-start",
+      marginLeft: 30,
+      marginBottom: 10,
+    },
+    suggestions: {
+      paddingHorizontal: 16,
+      marginBottom: 16,
+    },
+    suggestionBtn: {
+      backgroundColor: colors.primary,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderRadius: 10,
+      marginRight: 10,
+    },
+    suggestionText: {
+      color: colors.text,
+      fontWeight: "500",
+      fontSize: 15,
+    },
+    keypad: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      justifyContent: "center",
+      marginHorizontal: 18,
+      marginBottom: 20,
+    },
+    keypadBtn: {
+      width: width / 4.5,
+      height: 60,
+      margin: 6,
+      backgroundColor: colors.primary,
+      borderRadius: 16,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    keypadBox: {
+      backgroundColor: colors.primary,
+      borderRadius: 20,
+      paddingTop: 12,
+      paddingBottom: 24,
+      paddingHorizontal: 18,
+      marginHorizontal: 16,
+      marginBottom: 24,
+    },
+    dashedLine: {
+      borderBottomColor: "#444",
+      borderBottomWidth: 1,
+      borderStyle: "dashed",
+      marginVertical: 12,
+    },
+    keypadWrapper: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "space-between",
+    },
+    keypadBtnAlt: {
+      width: "30%",
+      height: 60,
+      justifyContent: "center",
+      alignItems: "center",
+      marginBottom: 14,
+    },
+    keypadText: {
+      color: colors.text,
+      fontSize: 24,
+      fontWeight: "500",
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: "rgba(0,0,0,0.6)",
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    modalBox: {
+      backgroundColor: colors.card,
+      padding: 20,
+      borderRadius: 12,
+      width: "85%",
+    },
+    modalTitle: {
+      color: colors.text,
+      fontSize: 18,
+      fontWeight: "600",
+      marginBottom: 14,
+    },
+    modalInput: {
+      backgroundColor: colors.primary,
+      color: colors.text,
+      padding: 10,
+      borderRadius: 8,
+      marginBottom: 12,
+    },
+    modalActions: {
+      flexDirection: "row",
+      justifyContent: "flex-end",
+      marginTop: 10,
+    },
+    confirmButton: {
+      backgroundColor: "#e05d8d",
+      paddingVertical: 8,
+      paddingHorizontal: 16,
+      borderRadius: 6,
+    },
+  });
+
   return (
     <ScrollView style={styles.container}>
       {/* Top Bar */}
       <View style={styles.header}>
         <TouchableOpacity>
-          <Ionicons name="chevron-back" size={24} color="#fff" />
+          <Ionicons name="chevron-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Money transfer</Text>
         <View style={{ width: 24 }} />
@@ -324,7 +509,7 @@ const PaymentPortalScreen = () => {
         <Ionicons
           name={isDropdownOpen ? "chevron-up" : "chevron-down"}
           size={18}
-          color="#aaa"
+          color={colors.subtext}
         />
       </TouchableOpacity>
 
@@ -351,10 +536,10 @@ const PaymentPortalScreen = () => {
             <Ionicons
               name="add-circle-outline"
               size={30}
-              color="#aaa"
+              color={colors.subtext}
               style={{ marginRight: 12 }}
             />
-            <Text style={{ color: "#fff", fontSize: 16 }}>
+            <Text style={{ color: colors.text, fontSize: 16 }}>
               Pay another person
             </Text>
           </TouchableOpacity>
@@ -405,7 +590,7 @@ const PaymentPortalScreen = () => {
               }}
             >
               {key === "x" ? (
-                <Feather name="delete" size={26} color="#fff" />
+                <Feather name="delete" size={26} color={colors.text} />
               ) : (
                 <Text style={styles.keypadText}>{key}</Text>
               )}
@@ -444,7 +629,7 @@ const PaymentPortalScreen = () => {
                 onPress={() => setModalVisible(false)}
                 style={{ marginRight: 16 }}
               >
-                <Text style={{ color: "#aaa" }}>Discard</Text>
+                <Text style={{ color: colors.subtext }}>Discard</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleConfirm}
@@ -479,7 +664,7 @@ const PaymentPortalScreen = () => {
                 onPress={() => setHobbyModalVisible(false)}
                 style={{ marginRight: 16 }}
               >
-                <Text style={{ color: "#aaa" }}>Cancel</Text>
+                <Text style={{ color: colors.subtext }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={submitHobby}
@@ -496,214 +681,5 @@ const PaymentPortalScreen = () => {
     </ScrollView>
   );
 }
-
-// (your existing styles stay unchanged)
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#0f0f11", paddingTop: 44 },
-
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginHorizontal: 20,
-    marginBottom: 20,
-  },
-  headerTitle: { color: "#fff", fontSize: 18, fontWeight: "600" },
-
-  cardContainer: {
-    marginHorizontal: 16,
-    borderRadius: 20,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    marginBottom: 16,
-  },
-  cardHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 10,
-  },
-  cardLabel: { color: "#fff8", fontSize: 13 },
-  cardNumber: { color: "#fff7", fontSize: 13 },
-  cardBalance: {
-    color: "#fff",
-    fontSize: 28,
-    fontWeight: "bold",
-    marginBottom: 4,
-  },
-  cardType: {
-    color: "#eef",
-    fontSize: 13,
-    fontWeight: "700",
-    alignSelf: "flex-end",
-  },
-
-  recipientRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#1c1c23",
-    marginHorizontal: 16,
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 0,
-  },
-  recipientAvatar: { width: 40, height: 40, borderRadius: 20, marginRight: 12 },
-  recipientName: { color: "#fff", fontWeight: "600", fontSize: 16 },
-  recipientCard: { color: "#ccc", fontSize: 13, marginTop: 2 },
-
-  dropdown: {
-    backgroundColor: "#1c1c23",
-    borderRadius: 16,
-    marginHorizontal: 16,
-    padding: 10,
-    marginTop: 6,
-    marginBottom: 14,
-  },
-  dropdownItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: 8,
-  },
-  dropdownAvatar: { width: 38, height: 38, borderRadius: 20, marginRight: 12 },
-
-  amountRow: {
-    alignItems: "center",
-    justifyContent: "center",
-    marginVertical: 20,
-  },
-  amountText: {
-    color: "#fff",
-    fontWeight: "800",
-    fontSize: 40,
-    letterSpacing: 1,
-    textAlign: "center",
-  },
-  sendButton: {
-    backgroundColor: "#e05d8d",
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 30,
-    alignSelf: "center",
-    marginBottom: 12,
-  },
-
-  noCommission: {
-    color: "#7e8390",
-    fontSize: 14,
-    alignSelf: "flex-start",
-    marginLeft: 30,
-    marginBottom: 10,
-  },
-
-  suggestions: {
-    paddingHorizontal: 16,
-    marginBottom: 16,
-  },
-  suggestionBtn: {
-    backgroundColor: "#1c1c23",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 10,
-    marginRight: 10,
-  },
-  suggestionText: {
-    color: "#fff",
-    fontWeight: "500",
-    fontSize: 15,
-  },
-
-  keypad: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "center",
-    marginHorizontal: 18,
-    marginBottom: 20,
-  },
-  keypadBtn: {
-    width: width / 4.5,
-    height: 60,
-    margin: 6,
-    backgroundColor: "#1c1c23",
-    borderRadius: 16,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  keypadBox: {
-    backgroundColor: "#1c1c23",
-    borderRadius: 20,
-    paddingTop: 12,
-    paddingBottom: 24,
-    paddingHorizontal: 18,
-    marginHorizontal: 16,
-    marginBottom: 24,
-  },
-
-  dashedLine: {
-    borderBottomColor: "#444",
-    borderBottomWidth: 1,
-    borderStyle: "dashed",
-    marginVertical: 12,
-  },
-
-  keypadWrapper: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-  },
-
-  keypadBtnAlt: {
-    width: width / 4.5,
-    height: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 14,
-  },
-
-  keypadText: {
-    color: "#fff",
-    fontSize: 24,
-    fontWeight: "500",
-  },
-
-  // Modal styles (unchanged)
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  modalBox: {
-    backgroundColor: "#1c1c23",
-    padding: 20,
-    borderRadius: 12,
-    width: "85%",
-  },
-  modalTitle: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "600",
-    marginBottom: 14,
-  },
-  modalInput: {
-    backgroundColor: "#2a2a38",
-    color: "#fff",
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 12,
-  },
-  modalActions: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    marginTop: 10,
-  },
-  confirmButton: {
-    backgroundColor: "#e05d8d",
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 6,
-  },
-});
-
 
 export default PaymentPortalScreen;
