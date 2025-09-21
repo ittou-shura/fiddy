@@ -1,8 +1,19 @@
-// webpack.config.mjs
-import createExpoWebpackConfigAsync from "@expo/webpack-config";
+const createExpoWebpackConfigAsync = require('@expo/webpack-config');
 
-export default async function (env, argv) {
+module.exports = async function (env, argv) {
   const config = await createExpoWebpackConfigAsync(env, argv);
-  // You can customize your config here
+  // If you want to add a new alias to the config.
+  // config.resolve.alias['moduleA'] = 'path/to/moduleA';
+
+  // Maybe you want to turn off compression in dev mode.
+  if (config.mode === 'development') {
+    config.devServer.compress = false;
+  }
+
+  // Or prevent minimizing the bundle when you build.
+  if (config.mode === 'production') {
+    config.optimization.minimize = false;
+  }
+
   return config;
-}
+};
